@@ -15,7 +15,10 @@ export default function ReportEventDetails() {
 
     const [availableChanges, setAvailableChanges] = useState([]);
     const [selectedChange, setSelectedChange] = useState("");
-   
+
+    const [availableOccurrences, setAvailableOccurrences] = useState([]);
+    const [selectedOccurrence, setSelectedOccurrence] = useState("");
+
     const fetchReport = () => {
         fetch(`http://localhost:3000/report-events/${id}`, {
             credentials: "include"
@@ -24,7 +27,7 @@ export default function ReportEventDetails() {
             .then((data) => setReport(data.report))
             .catch((err) => console.error(err));
     };
-  
+
     const fetchChanges = () => {
         fetch(`http://localhost:3000/daily-events`, {
             credentials: "include"
@@ -34,11 +37,23 @@ export default function ReportEventDetails() {
             .catch((err) => console.error(err));
     };
 
+    const fetchOccurrences = () => {
+        fetch(`http://localhost:3000/police-report`, {
+            credentials: "include"
+        })
+            .then((res) => res.json())
+            .then((data) => setAvailableOccurrences(data.results || data))
+            .catch((err) => console.error(err));
+    }
+
     useEffect(() => {
         fetchReport();
         fetchChanges();
+        fetchOccurrences()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
+    // Adicionar Alterações
     const handleAddChange = async () => {
         if (!selectedChange) return;
 
@@ -70,6 +85,38 @@ export default function ReportEventDetails() {
         fetchReport();
     };
 
+    // Adicionar Ocorrências
+    const handleAddOccurrence = async () => {
+        if (!selectedOccurrence) return;
+
+        await fetch(
+            `http://localhost:3000/report-events/occurrences/${id}`,
+            {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ occurrences: selectedOccurrence })
+            }
+        );
+
+        setSelectedOccurrence("");
+        fetchReport();
+    };
+
+    // const handleRemoveOccurrence = async (occurrenceId) => {
+    //     await fetch(
+    //         `http://localhost:3000/report-events/occurrences/${id}/occurrences/${occurrenceId}`,
+    //         {
+    //             method: "PATCH",
+    //             credentials: "include"
+    //         }
+    //     );
+
+    //     fetchReport();
+    // };
+
     if (!report) return <div>Carregando...</div>;
 
     return (
@@ -86,7 +133,7 @@ export default function ReportEventDetails() {
                 {/* =========================
                     OCORRÊNCIAS
                 ========================= */}
-                <p><strong>Ocorrências:</strong></p>
+                {/* <p><strong>Ocorrências:</strong></p>
 
                 {report.occurrences?.length === 0 && (
                     <Description>Nenhuma ocorrência vinculada</Description>
@@ -96,7 +143,70 @@ export default function ReportEventDetails() {
                     <Description key={occ._id}>
                         • {occ.description || "Sem descrição"}
                     </Description>
-                ))}
+                ))} */}
+
+                {/* =========================
+                    OCORRÊNCIAS
+                ========================= */}
+
+                <p><strong>Ocorrências:</strong></p>
+
+                {editing ? (
+                    <>
+                        <Select
+                            value={selectedOccurrence}
+                            onChange={(e) => setSelectedOccurrence(e.target.value)}
+                        >
+                            <option value="">Selecione uma ocorrência</option>
+
+                            {availableOccurrences
+                                .filter(
+                                    (o) =>
+                                        !report.occurrences.some(
+                                            (r) => r._id === o._id
+                                        )
+                                )
+                                .map((occ) => (
+                                    <option key={occ._id} value={occ._id}>
+                                        {occ.description || occ.protocolNumber}
+                                    </option>
+                                ))}
+                        </Select>
+
+                        <Button
+                            onClick={handleAddOccurrence}
+                            style={{ backgroundColor: "#28A745", marginTop: "10px" }}
+                        >
+                            Adicionar ocorrência
+                        </Button>
+
+                        {/* Remover ocorrência */}
+                        {/* {report.occurrences.map((occ) => (
+                            <div key={occ._id}>
+                                <Description>
+                                    • {occ.protocolNumber || occ.description}
+                                </Description>
+
+                                <Button
+                                    style={{ backgroundColor: "#d9534f" }}
+                                    onClick={() => handleRemoveOccurrence(occ._id)}
+                                >
+                                    Remover
+                                </Button>
+                            </div>
+                        ))} */}
+                    </>
+                ) : (
+                    report.occurrences?.length ? (
+                        report.occurrences.map((occ) => (
+                            <Description key={occ._id}>
+                                • {occ.description || occ.protocolNumber}
+                            </Description>
+                        ))
+                    ) : (
+                        <Description>Nenhuma ocorrência</Description>
+                    )
+                )}
 
                 {/* =========================
                     ALTERAÇÕES
