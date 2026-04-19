@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import MainLayout from "../layout/MainLayout";
 import { useAuth } from "../components/context/AuthContext";
 import { hasPermission } from "../utils/hasPermission";
-import { Container, Title, Description, Button, ButtonGroup, Select } from "../components/styles/dailyReportDetailsStyles";
+import { Container, Title, Description, Button, ButtonGroup, Select, WarningDescription } from "../components/styles/dailyReportDetailsStyles";
 
 export default function ReportEventDetails() {
     const { id } = useParams();
@@ -37,7 +37,7 @@ export default function ReportEventDetails() {
             .catch((err) => console.error(err));
     };
 
-    const fetchOccurrences = () => {
+    const fetchOccurrence = () => {
         fetch(`http://localhost:3000/police-report`, {
             credentials: "include"
         })
@@ -49,11 +49,42 @@ export default function ReportEventDetails() {
     useEffect(() => {
         fetchReport();
         fetchChanges();
-        fetchOccurrences()
+        fetchOccurrence()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
-    // Adicionar Alterações
+    const handleAddOccurrence = async () => {
+        if (!selectedOccurrence) return;
+
+        await fetch(
+            `http://localhost:3000/report-events/occurrences/${id}`,
+            {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ occurrences: selectedOccurrence })
+            }
+        );
+
+        setSelectedOccurrence("");
+        fetchReport();
+    };
+
+    // // Remove ocorrêcias
+    // const handleRemoveOccurrence = async (occurrenceId) => {
+    //     await fetch(
+    //         `http://localhost:3000/report-events/occurrences/${id}/occurrences/${occurrenceId}`,
+    //         {
+    //             method: "PATCH",
+    //             credentials: "include"
+    //         }
+    //     );
+
+    //     fetchReport();
+    // };
+
     const handleAddChange = async () => {
         if (!selectedChange) return;
 
@@ -85,39 +116,15 @@ export default function ReportEventDetails() {
         fetchReport();
     };
 
-    // Adicionar Ocorrências
-    const handleAddOccurrence = async () => {
-        if (!selectedOccurrence) return;
-
-        await fetch(
-            `http://localhost:3000/report-events/occurrences/${id}`,
-            {
-                method: "PATCH",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ occurrences: selectedOccurrence })
-            }
-        );
-
-        setSelectedOccurrence("");
-        fetchReport();
-    };
-
-    // const handleRemoveOccurrence = async (occurrenceId) => {
-    //     await fetch(
-    //         `http://localhost:3000/report-events/occurrences/${id}/occurrences/${occurrenceId}`,
-    //         {
-    //             method: "PATCH",
-    //             credentials: "include"
-    //         }
-    //     );
-
-    //     fetchReport();
-    // };
-
     if (!report) return <div>Carregando...</div>;
+
+    const remainingChanges = availableChanges.filter(
+        (c) => !report.changes.some((r) => r._id === c._id)
+    );
+
+    const remainingOccurrence = availableOccurrences.filter(
+        (o) => !report.occurrences.some((r) => r._id === o._id)
+    );
 
     return (
         <MainLayout>
@@ -133,68 +140,55 @@ export default function ReportEventDetails() {
                 {/* =========================
                     OCORRÊNCIAS
                 ========================= */}
-                {/* <p><strong>Ocorrências:</strong></p>
-
-                {report.occurrences?.length === 0 && (
-                    <Description>Nenhuma ocorrência vinculada</Description>
-                )}
-
-                {report.occurrences?.map((occ) => (
-                    <Description key={occ._id}>
-                        • {occ.description || "Sem descrição"}
-                    </Description>
-                ))} */}
-
-                {/* =========================
-                    OCORRÊNCIAS
-                ========================= */}
-
                 <p><strong>Ocorrências:</strong></p>
 
                 {editing ? (
                     <>
-                        <Select
-                            value={selectedOccurrence}
-                            onChange={(e) => setSelectedOccurrence(e.target.value)}
-                        >
-                            <option value="">Selecione uma ocorrência</option>
+                        {remainingOccurrence.length > 0 && (
+                            <>
+                                <Select
+                                    value={selectedOccurrence}
+                                    onChange={(e) => setSelectedOccurrence(e.target.value)}
+                                >
+                                    <option value="">Selecione uma ocorrência para inserção</option>
 
-                            {availableOccurrences
-                                .filter(
-                                    (o) =>
-                                        !report.occurrences.some(
-                                            (r) => r._id === o._id
+                                    {availableOccurrences
+                                        .filter(
+                                            (o) =>
+                                                !report.occurrences.some(
+                                                    (r) => r._id === o._id
+                                                )
                                         )
-                                )
-                                .map((occ) => (
-                                    <option key={occ._id} value={occ._id}>
-                                        {occ.description || occ.protocolNumber}
-                                    </option>
-                                ))}
-                        </Select>
-
-                        <Button
-                            onClick={handleAddOccurrence}
-                            style={{ backgroundColor: "#28A745", marginTop: "10px" }}
-                        >
-                            Adicionar ocorrência
-                        </Button>
-
-                        {/* Remover ocorrência */}
-                        {/* {report.occurrences.map((occ) => (
-                            <div key={occ._id}>
-                                <Description>
-                                    • {occ.protocolNumber || occ.description}
-                                </Description>
+                                        .map((occ) => (
+                                            <option key={occ._id} value={occ._id}>
+                                                {occ.description || occ.protocolNumber}
+                                            </option>
+                                        ))}
+                                </Select>
 
                                 <Button
-                                    style={{ backgroundColor: "#d9534f" }}
-                                    onClick={() => handleRemoveOccurrence(occ._id)}
+                                    onClick={handleAddOccurrence}
+                                    style={{ backgroundColor: "#28A745", marginTop: "10px" }}
                                 >
-                                    Remover
+                                    Adicionar ocorrência
                                 </Button>
-                            </div>
-                        ))} */}
+                            </>
+                        )}
+                        {remainingOccurrence.length === 0 && (
+                            <WarningDescription>
+                                Todas as ocorrências disponíveis já foram adicionadas.
+                            </WarningDescription>
+                        )}
+
+                        {report.occurrences?.length > 0 ? (
+                            report.occurrences.map((occ) => (
+                                <Description key={occ._id}>
+                                    • {occ.description || occ.protocolNumber || "Sem descrição"}
+                                </Description>
+                            ))
+                        ) : (
+                            <Description>Nenhuma ocorrência vinculada</Description>
+                        )}
                     </>
                 ) : (
                     report.occurrences?.length ? (
@@ -215,39 +209,50 @@ export default function ReportEventDetails() {
 
                 {editing ? (
                     <>
-                        {/* SELECT */}
-                        <Select
-                            value={selectedChange}
-                            onChange={(e) => setSelectedChange(e.target.value)}
-                        >
-                            <option value="">Selecione uma alteração</option>
+                        {remainingChanges.length > 0 && (
+                            <>
+                                {/* SELECT */}
+                                <Select
+                                    value={selectedChange}
+                                    onChange={(e) => setSelectedChange(e.target.value)}
+                                >
+                                    <option value="">Selecione uma alteração</option>
 
-                            {availableChanges
-                                .filter(
-                                    (c) =>
-                                        !report.changes.some(
-                                            (r) => r._id === c._id
+                                    {availableChanges
+                                        .filter(
+                                            (c) =>
+                                                !report.changes.some(
+                                                    (r) => r._id === c._id
+                                                )
                                         )
-                                )
-                                .map((change) => (
-                                    <option
-                                        key={change._id}
-                                        value={change._id}
-                                    >
-                                        {change.title || change.description}
-                                    </option>
-                                ))}
-                        </Select>
+                                        .map((change) => (
+                                            <option
+                                                key={change._id}
+                                                value={change._id}
+                                            >
+                                                {change.title || change.description}
+                                            </option>
+                                        ))}
+                                </Select>
 
-                        <Button
-                            onClick={handleAddChange}
-                            style={{
-                                backgroundColor: "#28A745",
-                                marginTop: "10px"
-                            }}
-                        >
-                            Adicionar
-                        </Button>
+                                <Button
+                                    onClick={handleAddChange}
+                                    style={{
+                                        backgroundColor: "#28A745",
+                                        marginTop: "10px"
+                                    }}
+                                >
+                                    Adicionar
+                                </Button>
+                            </>
+                        )}
+
+                        {/* FEEDBACK */}
+                        {remainingChanges.length === 0 && (
+                            <WarningDescription>
+                                Todas as alterações disponíveis já foram adicionadas.
+                            </WarningDescription>
+                        )}
 
                         {/* LISTA COM REMOÇÃO */}
                         {report.changes?.map((change) => (

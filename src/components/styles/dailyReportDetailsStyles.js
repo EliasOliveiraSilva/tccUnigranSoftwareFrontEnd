@@ -39,6 +39,15 @@ export const Description = styled.p`
   white-space: pre-wrap;
 `;
 
+export const WarningDescription = styled(Description)`
+    background-color: #b9ac82;
+    color: #423202;
+    border: 1px solid #FFE69C;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+`;
+
 // export const TextArea = styled.textarea`
 //   width: 100%;
 //   min-height: 150px;
