@@ -118,6 +118,10 @@ export default function ReportEventDetails() {
 
     if (!report) return <div>Carregando...</div>;
 
+    // Verifica a autoria do relatório
+    const isOwner = user?._id === report.user?._id;
+    const canEdit = hasPermission(user, "dailyReports", "update") && isOwner;
+
     const remainingChanges = availableChanges.filter(
         (c) => !report.changes.some((r) => r._id === c._id)
     );
@@ -142,7 +146,7 @@ export default function ReportEventDetails() {
                 ========================= */}
                 <p><strong>Ocorrências:</strong></p>
 
-                {editing ? (
+                {editing ? (canEdit &&
                     <>
                         {remainingOccurrence.length > 0 && (
                             <>
@@ -207,7 +211,7 @@ export default function ReportEventDetails() {
                 ========================= */}
                 <p><strong>Alterações:</strong></p>
 
-                {editing ? (
+                {editing ? (canEdit &&
                     <>
                         {remainingChanges.length > 0 && (
                             <>
@@ -289,7 +293,8 @@ export default function ReportEventDetails() {
                 ========================= */}
                 <ButtonGroup>
 
-                    {hasPermission(user, "dailyReports", "update") && (
+                    {/* {hasPermission(user, "dailyReports", "update") && ( */}
+                    {canEdit && (
                         <>
                             {editing ? (
                                 <Button
