@@ -93,3 +93,42 @@ export const Button = styled.button`
     background: #2563eb;
   }
 `
+export const Description = styled.p`
+    font-size: 0.95rem;
+    line-height: 1.6;
+
+    color: #555; /* cinza médio para leitura confortável */
+
+    background: #f5f7fa; /* leve contraste */
+    border-left: 4px solid #4a90e2; /* destaque sutil (azul informativo) */
+
+    padding: 12px 16px;
+    border-radius: 6px;
+
+    margin-top: 8px;
+    margin-bottom: 8px;
+
+    color: ${({ variant }) => {
+    switch (variant) {
+      case "warning": return "#8a6d3b"
+      case "success": return "#2e7d32"
+      default: return "#555"
+    }
+  }};
+
+    background: ${({ variant }) => {
+    switch (variant) {
+      case "warning": return "#fff8e6"
+      case "success": return "#eafaf1"
+      default: return "#f5f7fa"
+    }
+  }};
+
+    border-left: 4px solid ${({ variant }) => {
+    switch (variant) {
+      case "warning": return "#f5a623"
+      case "success": return "#27ae60"
+      default: return "#4a90e2"
+    }
+  }};
+`

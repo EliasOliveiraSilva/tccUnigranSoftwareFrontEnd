@@ -22,7 +22,7 @@ export default function NavBar() {
         { label: 'Cadastrar Relatório', path: '/reports', resource: 'reports' },
         { label: 'Câmeras', path: '/cameras', resource: 'cameras' },
         { label: 'Ocorrências', path: '/occurrences', resource: 'occurrences' },
-        { label: 'Alterações', path: '/changes', resource: 'changes' },
+        { label: 'Eventos', path: '/changes', resource: 'changes' },
     ]
 
     const filteredMenu = menu.filter((item) =>

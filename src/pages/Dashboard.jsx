@@ -86,7 +86,7 @@ export default function Dashboard() {
                     type="resolved"
                 />
 
-                {hasPermission(user, "dashboard", "create") && (
+                {hasPermission(user, "cameras", "read") && (
                     <>
                         <StatsCard
                             title="Total de Câmeras"

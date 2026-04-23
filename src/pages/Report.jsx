@@ -1,60 +1,24 @@
 import { useEffect, useState } from "react"
 // import { useAuth } from "../components/context/AuthContext"
-import { Container, Card, Title, Section, List, ListItem, Checkbox, Button, SectionTitle } from "../components/styles/reportStyles"
+import { Container, Card, Title, Section, List, ListItem, Checkbox, Button, SectionTitle, Description } from "../components/styles/reportStyles"
 import MainLayout from "../layout/MainLayout"
 
 import { Navigate, useNavigate } from "react-router-dom"
 
 export default function Report() {
-    // const { user } = useAuth()
 
     const navigate = useNavigate()
+    const [loading, setLoading] = useState(false)
 
-    const [events, setEvents] = useState([])
-    const [occurrences, setOccurrences] = useState([])
+    const [hasReport, setHasReport] = useState(false)
+    const [checking, setChecking] = useState(true)
 
-    const [selectedEvents, setSelectedEvents] = useState([])
-    const [selectedOccurrences, setSelectedOccurrences] = useState([])
-
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [eventsRes, occurrencesRes] = await Promise.all([
-                    fetch("http://localhost:3000/daily-events", { credentials: "include" }),
-                    fetch("http://localhost:3000/police-report", { credentials: "include" })
-                ])
-
-                const eventsData = await eventsRes.json()
-                const occurrencesData = await occurrencesRes.json()
-
-                setEvents(eventsData)
-                setOccurrences(occurrencesData)
-            } catch (err) {
-                console.error(err)
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        fetchData()
-    }, [])
-
-    const toggleSelection = (id, list, setList) => {
-        setList(prev =>
-            prev.includes(id)
-                ? prev.filter(item => item !== id)
-                : [...prev, id]
-        )
-    }
+    const shiftLabel = new Date().getHours() >= 7 && new Date().getHours() < 19 ? "Diurno" : "Noturno"
+    const shiftLabelPeriod  = hasReport == false ? "Gerar " : null
 
     const handleSubmit = async () => {
         try {
-            const payload = {
-                changes: selectedEvents,
-                occurrences: selectedOccurrences,
-            }
+            setLoading(true)
 
             const res = await fetch("http://localhost:3000/report-events", {
                 method: "POST",
@@ -62,7 +26,6 @@ export default function Report() {
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(payload)
             })
 
             const data = await res.json()
@@ -76,57 +39,61 @@ export default function Report() {
         } catch (err) {
             console.error(err)
             alert("Erro ao criar relatório")
+        } finally {
+            setLoading(false)
         }
     }
 
-    if (loading) return <p>Carregando...</p>
+    useEffect(() => {
+        const checkCurrentReport = async () => {
+            try {
+                const res = await fetch("http://localhost:3000/report-events/current-by-shift", {
+                    credentials: "include"
+                })
+
+                const data = await res.json()
+                setHasReport(data.exists)
+
+            } catch (err) {
+                console.error(err)
+                setHasReport(false)
+            } finally {
+                setChecking(false)
+            }
+        }
+
+        checkCurrentReport()
+    }, [])
+
+    if (checking) return <p>Verificando relatório...</p>
 
     return (
         <MainLayout>
             <Container>
                 <Card>
-                    <Title>Cadastrar Relatório Diário</Title>
+                    <Title>{shiftLabelPeriod} Relatório Diário do Período {shiftLabel} </Title>
 
                     <Section>
-                        <SectionTitle>Eventos do Dia</SectionTitle>
-                        <List>
-                            {events.map(event => (
-                                <ListItem key={event._id}>
-                                    <Checkbox
-                                        type="checkbox"
-                                        checked={selectedEvents.includes(event._id)}
-                                        onChange={() =>
-                                            toggleSelection(event._id, selectedEvents, setSelectedEvents)
-                                        }
-                                    />
-                                    {event.title}
-                                </ListItem>
-                            ))}
-                        </List>
+                        <SectionTitle>Status</SectionTitle>
+
+                        {hasReport ? (
+                            <Description variant="success">
+                                Já existe um relatório em andamento para este turno.
+                                Continue o preenchimento pelas telas de ocorrências e eventos.
+                            </Description>
+                        ) : (
+                            <>
+                                <Description variant="warning">
+                                    Os eventos diários e ocorrências serão vinculados ao relatório conforme forem criados.
+                                    Clique abaixo para gerar o relatório.
+                                </Description>
+
+                                <Button onClick={handleSubmit} disabled={loading}>
+                                    {loading ? "Gerando..." : "Gerar Relatório"}
+                                </Button>
+                            </>
+                        )}
                     </Section>
-
-                    <Section>
-                        <SectionTitle>Ocorrências Policiais</SectionTitle>
-
-                        <List>
-                            {occurrences.map(occ => (
-                                <ListItem key={occ._id}>
-                                    <Checkbox
-                                        type="checkbox"
-                                        checked={selectedOccurrences.includes(occ._id)}
-                                        onChange={() =>
-                                            toggleSelection(occ._id, selectedOccurrences, setSelectedOccurrences)
-                                        }
-                                    />
-                                    {occ.protocolNumber}
-                                </ListItem>
-                            ))}
-                        </List>
-                    </Section>
-
-                    <Button onClick={handleSubmit}>
-                        Gerar Relatório
-                    </Button>
                 </Card>
             </Container>
         </MainLayout>
