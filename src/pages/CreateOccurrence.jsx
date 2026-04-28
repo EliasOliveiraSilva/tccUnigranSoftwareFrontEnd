@@ -76,18 +76,18 @@ export default function CreateOccurrence() {
                 setVehicles(vehiclesList)
 
                 // Alertas
-                if (camerasList.length === 0 && vehiclesList.length === 0) {
+                // if (camerasList.length === 0 && vehiclesList.length === 0) {
 
-                    alert("Nenhuma câmera e nenhum veículo cadastrados.")
+                //     alert("Nenhuma câmera e nenhum veículo cadastrados.")
 
-                } else if (camerasList.length === 0) {
+                // } else if (camerasList.length === 0) {
 
-                    alert("Nenhuma câmera cadastrada.")
+                //     alert("Nenhuma câmera cadastrada.")
 
-                } else if (vehiclesList.length === 0) {
+                // } else if (vehiclesList.length === 0) {
 
-                    alert("Nenhum veículo cadastrado.")
-                }
+                //     alert("Nenhum veículo cadastrado.")
+                // }
 
             } catch (error) {
 
