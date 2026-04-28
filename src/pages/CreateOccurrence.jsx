@@ -22,6 +22,7 @@ export default function CreateOccurrence() {
     useEffect(() => {
 
         const fetchData = async () => {
+
             try {
 
                 const [cameraResponse, vehicleResponse] = await Promise.all([
@@ -40,28 +41,66 @@ export default function CreateOccurrence() {
                     })
                 ])
 
-                const cameraData = await cameraResponse.json()
-                const vehicleData = await vehicleResponse.json()
+                // =========================
+                // CAMERAS
+                // =========================
+                let camerasList = []
 
-                const camerasList = cameraData?.results || []
-                const vehiclesList = vehicleData || []
+                if (cameraResponse.ok) {
 
+                    const cameraData = await cameraResponse.json()
+
+                    camerasList = Array.isArray(cameraData?.results)
+                        ? cameraData.results
+                        : []
+
+                }
+
+                // =========================
+                // VEHICLES
+                // =========================
+                let vehiclesList = []
+
+                if (vehicleResponse.ok) {
+
+                    const vehicleData = await vehicleResponse.json()
+
+                    vehiclesList = Array.isArray(vehicleData)
+                        ? vehicleData
+                        : []
+
+                }
+
+                // Atualiza os estados SEMPRE com arrays
                 setCameras(camerasList)
                 setVehicles(vehiclesList)
 
-                // Alertas de validação
+                // Alertas
                 if (camerasList.length === 0 && vehiclesList.length === 0) {
+
                     alert("Nenhuma câmera e nenhum veículo cadastrados.")
+
                 } else if (camerasList.length === 0) {
+
                     alert("Nenhuma câmera cadastrada.")
+
                 } else if (vehiclesList.length === 0) {
+
                     alert("Nenhum veículo cadastrado.")
                 }
 
             } catch (error) {
+
                 console.error("Erro ao carregar dados:", error)
-                alert("Erro ao carregar câmeras e veículos.")
+
+                // Evita quebrar o map
+                setCameras([])
+                setVehicles([])
+
+                alert("Erro ao carregar dados.")
+
             } finally {
+
                 setLoading(false)
             }
         }
@@ -111,10 +150,11 @@ export default function CreateOccurrence() {
     }
 
     // Desabilita o botão caso não existam dados
-    const isDisabled =
-        loading ||
-        cameras.length === 0 ||
-        vehicles.length === 0
+    const hasCameras = Array.isArray(cameras) && cameras.length > 0
+
+    const hasVehicles = Array.isArray(vehicles) && vehicles.length > 0
+
+    const isDisabled = loading || !hasCameras || !hasVehicles
 
     return (
         <MainLayout>
@@ -147,7 +187,7 @@ export default function CreateOccurrence() {
                                             : "Selecione"}
                                     </option>
 
-                                    {cameras.map(cam => (
+                                    {Array.isArray(cameras) && cameras.map(cam => (
                                         <option
                                             key={cam.id}
                                             value={cam.id}
@@ -177,7 +217,7 @@ export default function CreateOccurrence() {
                                             : "Selecione"}
                                     </option>
 
-                                    {vehicles.map(vehicle => (
+                                    {Array.isArray(vehicles) && vehicles.map(vehicle => (
                                         <option
                                             key={vehicle._id}
                                             value={vehicle._id}
@@ -208,6 +248,10 @@ export default function CreateOccurrence() {
                         <Button
                             type="submit"
                             disabled={isDisabled}
+                            style={{
+                                opacity: isDisabled ? 0.5 : 1,
+                                cursor: isDisabled ? "not-allowed" : "pointer"
+                            }}
                         >
                             {loading
                                 ? "Carregando..."
