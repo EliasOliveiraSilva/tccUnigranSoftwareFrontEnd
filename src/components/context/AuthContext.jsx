@@ -13,9 +13,14 @@ export default function AuthProvider({ children }) {
                 credentials: "include"
             })
 
-            if (!res.ok) {
+            if (res.status === 401) {
                 setUser(null)
                 return
+            }
+
+            if (!res.ok) {
+                const data = await res.json()
+                throw new Error(data.message || "Erro ao buscar usuário!")
             }
 
             const data = await res.json()

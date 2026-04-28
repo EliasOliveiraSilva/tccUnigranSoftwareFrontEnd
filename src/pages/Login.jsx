@@ -14,6 +14,9 @@ export default function Login() {
     password: ''
   })
 
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -24,44 +27,18 @@ export default function Login() {
   const handleLogin = async (e) => {
     e.preventDefault()
 
+    setError('')
+    setLoading(true)
+
     try {
       await login(form)
       navigate("/dashboard")
     } catch (err) {
-      console.error(err)
+      setError('Não foi possível realizar o login. Verifique os dados informados.')
+    } finally {
+      setLoading(false)
     }
   }
-
-  // const handleLogin = async (e) => {
-  //   e.preventDefault()
-
-  //   // if (form.registration && form.password) {
-  //   //   localStorage.setItem('token', 'fake-token')
-  //   //   navigate('/dashboard')
-  //   // }
-  //   try {
-  //     const response = await fetch('http://localhost:3000/auth/login', {
-  //       method: 'POST',
-  //       headers: {
-  //         'Content-Type': 'application/json'
-  //       },
-  //       credentials: 'include',
-  //       body: JSON.stringify(form)
-  //     })
-
-  //     const data = await response.json()
-
-  //     if (!response.ok) {
-  //       alert(data.message)
-  //       return
-  //     }
-
-  //     navigate('/dashboard')
-
-  //   } catch (error) {
-  //     console.error(error)
-  //   }
-  // }
 
   return (
     <Container>
@@ -79,7 +56,7 @@ export default function Login() {
               placeholder="1233456"
               onChange={handleChange}
               required
-              autoComplete="new-registration"
+              autoComplete="registration"
 
             />
           </InputGroup>
@@ -92,12 +69,23 @@ export default function Login() {
               placeholder="••••••••"
               onChange={handleChange}
               required
-              autoComplete="new-password"
+              autoComplete="password"
             />
           </InputGroup>
 
-          <Button type="submit">
-            Entrar
+          {/* Mensagem de erro */}
+          {error && (
+            <p style={{
+              color: '#ff4d4f',
+              marginBottom: '10px',
+              fontSize: '0.9rem'
+            }}>
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Entrando...' : 'Entrar'}
           </Button>
         </Form>
 
