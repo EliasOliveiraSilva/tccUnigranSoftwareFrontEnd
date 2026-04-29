@@ -14,7 +14,7 @@ export default function Report() {
     const [checking, setChecking] = useState(true)
 
     const shiftLabel = new Date().getHours() >= 7 && new Date().getHours() < 19 ? "Diurno" : "Noturno"
-    const shiftLabelPeriod  = hasReport == false ? "Gerar " : null
+    const shiftLabelPeriod = hasReport == false ? "Gerar " : null
 
     const handleSubmit = async () => {
         try {
@@ -47,12 +47,21 @@ export default function Report() {
     useEffect(() => {
         const checkCurrentReport = async () => {
             try {
-                const res = await fetch("http://localhost:3000/report-events/current-by-shift", {
+                const res = await fetch("http://localhost:3000/report-events/current-report", {
                     credentials: "include"
                 })
 
                 const data = await res.json()
-                setHasReport(data.exists)
+                const now = new Date()
+                const hour = now.getHours()
+                const currentShift = (hour >= 6 && hour < 18) ? "day" : "night"
+
+                if (data.report && data.report.shift === currentShift) {
+                    alert("Já existe relatório para este turno")
+                    // navigate("/dashboard", { replace: true })
+                }
+                
+                setHasReport(true)
 
             } catch (err) {
                 console.error(err)
@@ -63,6 +72,7 @@ export default function Report() {
         }
 
         checkCurrentReport()
+    
     }, [])
 
     if (checking) return <p>Verificando relatório...</p>
