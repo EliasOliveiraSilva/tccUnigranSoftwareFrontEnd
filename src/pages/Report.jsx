@@ -10,7 +10,7 @@ export default function Report() {
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
 
-    const [hasReport, setHasReport] = useState(false)
+    const [hasReport, setHasReport] = useState(null)
     const [checking, setChecking] = useState(true)
 
     const shiftLabel = new Date().getHours() >= 7 && new Date().getHours() < 19 ? "Diurno" : "Noturno"
@@ -38,45 +38,63 @@ export default function Report() {
 
         } catch (err) {
             console.error(err)
-            alert("Erro ao criar relatório")
+            alert(err.message)
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
+
         const checkCurrentReport = async () => {
+
             try {
-                const res = await fetch("http://localhost:3000/report-events/current-report", {
-                    credentials: "include"
-                })
+
+                const res = await fetch(
+                    "http://localhost:3000/report-events/current-by-shift",
+                    {
+                        credentials: "include"
+                    }
+                )
 
                 const data = await res.json()
-                const now = new Date()
-                const hour = now.getHours()
-                const currentShift = (hour >= 6 && hour < 18) ? "day" : "night"
 
-                if (data.report && data.report.shift === currentShift) {
+                const reportExists = Boolean(data?.exists)
+
+                setHasReport(reportExists)
+
+                if (reportExists) {
                     alert("Já existe relatório para este turno")
-                    // navigate("/dashboard", { replace: true })
                 }
-                
-                setHasReport(true)
 
             } catch (err) {
+
                 console.error(err)
+
                 setHasReport(false)
+
             } finally {
+
                 setChecking(false)
+
             }
         }
 
         checkCurrentReport()
-    
+
     }, [])
+    if (checking || hasReport === null) {
 
-    if (checking) return <p>Verificando relatório...</p>
-
+        return (
+            <MainLayout>
+                <Container>
+                    <Card>
+                        <Title>Verificando relatório...</Title>
+                    </Card>
+                </Container>
+            </MainLayout>
+        )
+    }
     return (
         <MainLayout>
             <Container>
@@ -87,13 +105,13 @@ export default function Report() {
                         <SectionTitle>Status</SectionTitle>
 
                         {hasReport ? (
-                            <Description variant="success">
+                            <Description $variant="success">
                                 Já existe um relatório em andamento para este turno.
                                 Continue o preenchimento pelas telas de ocorrências e eventos.
                             </Description>
                         ) : (
                             <>
-                                <Description variant="warning">
+                                <Description $variant="warning">
                                     Os eventos diários e ocorrências serão vinculados ao relatório conforme forem criados.
                                     Clique abaixo para gerar o relatório.
                                 </Description>
