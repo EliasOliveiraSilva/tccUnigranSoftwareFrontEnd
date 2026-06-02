@@ -21,6 +21,7 @@ export default function NavBar() {
         { label: 'Lista de Relatórios', path: '/report-events', resource: 'dailyReports' },
         { label: 'Cadastrar Relatório', path: '/reports', resource: 'reports' },
         { label: 'Câmeras', path: '/cameras', resource: 'cameras' },
+        { label: 'Veículos', path: '/vehicle', resource: 'dailyReports' },
         { label: 'Ocorrências', path: '/occurrences', resource: 'occurrences' },
         { label: 'Eventos', path: '/changes', resource: 'changes' },
     ]

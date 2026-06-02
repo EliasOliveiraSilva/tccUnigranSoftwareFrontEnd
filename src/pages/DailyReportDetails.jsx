@@ -73,32 +73,6 @@ export default function DailyReportDetails() {
         }
     };
 
-    // const handleDelete = async () => {
-    //     if (!window.confirm("Deseja realmente excluir este relatório?")) {
-    //         return;
-    //     }
-
-    //     try {
-    //         const response = await fetch(
-    //             `http://localhost:3000/police-report/${id}`,
-    //             {
-    //                 method: "DELETE",
-    //                 credentials: "include"
-    //             }
-    //         );
-
-    //         if (!response.ok) {
-    //             throw new Error("Erro ao excluir");
-    //         }
-
-    //         alert("Relatório excluído com sucesso!");
-    //         navigate("/daily-reports");
-    //     } catch (error) {
-    //         console.error(error);
-    //         alert("Erro ao excluir relatório");
-    //     }
-    // };
-
     if (!report) return <div>Carregando...</div>;
 
     return (
