@@ -65,8 +65,8 @@ export default function CreateOccurrence() {
 
                     const vehicleData = await vehicleResponse.json()
 
-                    vehiclesList = Array.isArray(vehicleData)
-                        ? vehicleData
+                    vehiclesList = Array.isArray(vehicleData?.results)
+                        ? vehicleData.results
                         : []
 
                 }
@@ -74,20 +74,6 @@ export default function CreateOccurrence() {
                 // Atualiza os estados SEMPRE com arrays
                 setCameras(camerasList)
                 setVehicles(vehiclesList)
-
-                // Alertas
-                // if (camerasList.length === 0 && vehiclesList.length === 0) {
-
-                //     alert("Nenhuma câmera e nenhum veículo cadastrados.")
-
-                // } else if (camerasList.length === 0) {
-
-                //     alert("Nenhuma câmera cadastrada.")
-
-                // } else if (vehiclesList.length === 0) {
-
-                //     alert("Nenhum veículo cadastrado.")
-                // }
 
             } catch (error) {
 

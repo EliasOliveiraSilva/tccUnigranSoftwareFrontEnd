@@ -6,6 +6,7 @@ import { Grid } from '../components/dashboard/styles'
 import { useState, useEffect } from 'react'
 import { hasPermission } from '../utils/hasPermission'
 import { useAuth } from '../components/context/AuthContext'
+import ViewerDashboard from './ViewerDashboard'
 
 export default function Dashboard() {
 
@@ -30,6 +31,8 @@ export default function Dashboard() {
     })
 
     useEffect(() => {
+        if (user?.role?.name === "VISUALIZADOR") return
+
         fetch('http://localhost:3000/police-report/stats',
             {
                 method: 'GET',
@@ -44,9 +47,11 @@ export default function Dashboard() {
                 }))
             })
             .catch(err => console.error(err))
-    }, [])
+    }, [user])
 
     useEffect(() => {
+        if (user?.role?.name === "VISUALIZADOR") return
+
         fetch('http://localhost:3000/camera/stats',
             {
                 method: 'GET',
@@ -61,7 +66,11 @@ export default function Dashboard() {
                 }))
             })
             .catch(err => console.error(err))
-    }, [])
+    }, [user])
+
+    if (user?.role?.name === "VISUALIZADOR") {
+   return <ViewerDashboard />
+}
 
     return (
         <MainLayout>

@@ -2,34 +2,34 @@ import { useState } from "react"
 
 import MainLayout from "../layout/MainLayout"
 
-import {
-    Container,
-    FormContainer,
-    Title,
-    Form,
-    Row,
-    InputGroup,
-    Label,
-    Input,
-    TextArea,
-    Button
-} from "../components/styles/vehicleStyles"
+import { Container, FormContainer, Title, Form, Row, InputGroup, Label, Input, TextArea, Button } from "../components/styles/vehicleStyles"
+
+const INITIAL_FORM = {
+    vehicleLicensePlate: "",
+    vin: "",
+    brandModel: "",
+    color: "",
+    year: "",
+    observations: ""
+}
 
 export default function CreateVehicle() {
 
-    const INITIAL_FORM = {
-        vehicleLicensePlate: "",
-        vin: "",
-        brandModel: "",
-        year: "",
-        observations: ""
-    }
 
     const [form, setForm] = useState(INITIAL_FORM)
 
-    const [loading, setLoading] = useState(false)
+    // const [loading, setLoading] = useState(false)
 
-    const handleChange = ({ target: { name, value } }) => {
+    // const handleChange = ({ target: { name, value } }) => {
+
+    //     setForm(prev => ({
+    //         ...prev,
+    //         [name]: value
+    //     }))
+    // }
+    const handleChange = (e) => {
+
+        const { name, value } = e.target
 
         setForm(prev => ({
             ...prev,
@@ -43,7 +43,7 @@ export default function CreateVehicle() {
 
         try {
 
-            setLoading(true)
+            // setLoading(true)
 
             const response = await fetch(
                 "http://localhost:3000/vehicle",
@@ -75,13 +75,13 @@ export default function CreateVehicle() {
 
         } finally {
 
-            setLoading(false)
+            // setLoading(false)
         }
     }
 
-    const isDisabled =
-        loading ||
-        !form.vehicleLicensePlate.trim()
+    // const isDisabled =
+    //     loading ||
+    //     !form.vehicleLicensePlate.trim()
 
     return (
         <MainLayout>
@@ -118,7 +118,7 @@ export default function CreateVehicle() {
                                 <Label>Ano</Label>
 
                                 <Input
-                                    type="number"
+                                    type="text"
                                     name="year"
                                     value={form.year}
                                     onChange={handleChange}
@@ -141,6 +141,20 @@ export default function CreateVehicle() {
                                     value={form.brandModel}
                                     onChange={handleChange}
                                     placeholder="Ex: Toyota Corolla"
+                                />
+
+                            </InputGroup>
+
+                            <InputGroup>
+
+                                <Label>Cor</Label>
+
+                                <Input
+                                    type="text"
+                                    name="color"
+                                    value={form.color}
+                                    onChange={handleChange}
+                                    placeholder="Cor do veículo"
                                 />
 
                             </InputGroup>
@@ -176,15 +190,15 @@ export default function CreateVehicle() {
 
                         <Button
                             type="submit"
-                            disabled={isDisabled}
-                            style={{
-                                opacity: isDisabled ? 0.5 : 1,
-                                cursor: isDisabled ? "not-allowed" : "pointer"
-                            }}
-                        >
-                            {loading
+                            // disabled={isDisabled}
+                            // style={{
+                            //     opacity: isDisabled ? 0.5 : 1,
+                            //     cursor: isDisabled ? "not-allowed" : "pointer"
+                            // }}
+                        >Salvar
+                            {/* {loading
                                 ? "Salvando..."
-                                : "Salvar Veículo"}
+                                : "Salvar Veículo"} */}
                         </Button>
 
                     </Form>

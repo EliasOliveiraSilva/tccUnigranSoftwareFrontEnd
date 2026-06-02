@@ -12,6 +12,7 @@ import DailyReportDetails from "./pages/DailyReportDetails";
 import ReportsList from "./pages/ReportsList";
 import ReportEventDetails from "./pages/ReportEventDetails";
 import CreateVehicle from "./pages/CreateVehicle";
+import ViewerDashboard from "./pages/ViewerDashboard";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
 
       {/*Rotas protegidas*/}
       <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+      <Route path="/viewerDashboard" element={<PrivateRoute><ViewerDashboard /></PrivateRoute>} />
       <Route path="/changes" element={<PrivateRoute><Changes /></PrivateRoute>} />
       <Route path="/cameras" element={<PrivateRoute><Cameras /></PrivateRoute>} />
       <Route path="/vehicle" element={<PrivateRoute><CreateVehicle /></PrivateRoute>} />
